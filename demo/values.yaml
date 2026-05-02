@@ -1,0 +1,64 @@
+replicaCount: 1
+
+image:
+  repository: nginx
+  pullPolicy: IfNotPresent
+  tag: ""
+
+podLabels: {}
+
+service:
+  type: ClusterIP
+  port: 8080
+
+global:
+  security:
+    allowInsecureImages: true
+
+postgresql:
+  image:
+    repository: postgres
+    tag: 17.4
+  auth:
+    username: "my_user"
+    password: "my_password"
+    database: "my_database"
+  primary:
+    initdb:
+      scripts:
+        my_init_script.sql: |
+          CREATE DATABASE my_database;
+    containerSecurityContext:
+      readOnlyRootFilesystem: false
+
+kafka:
+  image:
+    repository: bitnamilegacy/kafka
+    tag: 4.0.0-debian-12-r10
+  controller:
+    replicaCount: 1
+  broker:
+      replicaCount: 0
+  listeners:
+    client:
+      protocol: SASL_PLAINTEXT
+  sasl:
+    enabledMechanisms: PLAIN
+    client:
+      users:
+        - my_user
+      passwords:
+        - my_password
+    interBrokerProtocol: SASL_PLAINTEXT
+    interbroker:
+      user: my_user
+      password: my_password
+    controller:
+      user: my_user
+      password: my_password
+  kraft:
+    enabled: true
+  zookeeper:
+    enabled: false
+  persistence:
+    enabled: false
